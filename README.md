@@ -1,10 +1,10 @@
 # Tools Challenge — API de Pagamentos
 
-\<p align="center">   \*\*API REST para processamento e gerenciamento de transações de pagamento com cartão de crédito.\*\* \</p>
+**API REST para processamento e gerenciamento de transações de pagamento com cartão de crédito.**
 
 ## Sobre o projeto
 
-Este projeto consiste no desenvolvimento de uma API REST em Java para simular operações de pagamento com cartão de crédito, atendendo aos requisitos propostos no desafio técnico Java.
+Este projeto consiste no desenvolvimento de uma API REST em Java para simular operações de pagamento com cartão de crédito, atendendo aos requisitos propostos no desafio técnico Tools Java Challenge.
 
 A solução permite realizar pagamentos, consultar transações e efetuar estornos, contemplando validações, regras de negócio, persistência de dados e tratamento centralizado de exceções.
 
@@ -18,7 +18,7 @@ Como decisão arquitetural, foi adotada a **Arquitetura Hexagonal (Ports and Ada
 - [x] Consulta de todas as transações.
 - [x] Consulta de transação por identificador.
 - [x] Estorno de pagamentos autorizados.
-- [x] Geração de identificadores de autorização (NSU e código de autorização).
+- [x] Geração de NSU e código de autorização.
 - [x] Validação dos dados recebidos pela API.
 - [x] Validação das regras de negócio no domínio.
 - [x] Impedimento de transações com identificadores duplicados.
@@ -26,27 +26,27 @@ Como decisão arquitetural, foi adotada a **Arquitetura Hexagonal (Ports and Ada
 - [x] Tratamento global e padronizado de exceções.
 - [x] Testes unitários e de integração.
 
-## Tecnologias e ferramentas
+## Tecnologias utilizadas
 
-| Tecnologia        | Aplicação                              |
-| ----------------- | -------------------------------------- |
-| Java 17           | Linguagem principal                    |
-| Spring Boot 4.2.0 | Framework para construção da aplicação |
-| Spring Web MVC    | Desenvolvimento dos endpoints REST     |
-| Spring Data JPA   | Abstração da camada de persistência    |
-| Hibernate         | Mapeamento objeto-relacional (ORM)     |
-| H2 Database       | Banco de dados em memória              |
-| Bean Validation   | Validação dos dados de entrada         |
-| Maven             | Gerenciamento de dependências e build  |
-| JUnit 5           | Testes automatizados                   |
-| Mockito           | Simulação de dependências nos testes   |
-| MockMvc           | Testes dos endpoints HTTP              |
+| Tecnologia | Aplicação |
+|---|---|
+| Java 17 | Linguagem principal |
+| Spring Boot 4.2.0 | Framework da aplicação |
+| Spring Web MVC | Desenvolvimento dos endpoints REST |
+| Spring Data JPA | Abstração da camada de persistência |
+| Hibernate | Mapeamento objeto-relacional (ORM) |
+| H2 Database | Banco de dados em memória |
+| Bean Validation | Validação dos dados de entrada |
+| Maven | Gerenciamento de dependências e build |
+| JUnit 5 | Testes automatizados |
+| Mockito | Simulação de dependências nos testes |
+| MockMvc | Testes dos endpoints HTTP |
 
 ## Arquitetura e organização
 
 O projeto utiliza **Arquitetura Hexagonal (Ports and Adapters)**, mantendo o domínio e as regras de negócio independentes dos mecanismos de entrada, persistência e integração.
 
-A estrutura de pacotes foi organizada da seguinte maneira:
+### Estrutura de pacotes
 
 ```text
 br.com.toolschallenge
@@ -147,37 +147,37 @@ Essa abordagem permite substituir ou evoluir os mecanismos de persistência e in
 
 ### Transações
 
-Cada transação possui um identificador único, utilizado para consultas e operações de estorno.
-
-Não são permitidas transações com o mesmo identificador.
+- Cada transação possui um identificador único.
+- O identificador é utilizado para consultas e operações de estorno.
+- Não são permitidas transações com o mesmo identificador.
 
 ### Valores
 
-- O valor da transação deve ser obrigatório.
+- O valor da transação é obrigatório.
 - O valor deve ser maior que zero.
-- O estabelecimento e a data/hora devem ser informados ou definidos durante a criação da transação.
+- O estabelecimento e a data/hora são obrigatórios, sendo a data/hora definida durante a criação da transação.
 
 ### Formas de pagamento
 
 A aplicação contempla três modalidades:
 
-| Modalidade          | Regra                                 |
-| ------------------- | ------------------------------------- |
-| `AVISTA`            | Pagamento em uma parcela              |
-| `PARCELADO LOJA`    | Parcelamento em duas ou mais parcelas |
+| Modalidade | Regra |
+|---|---|
+| `AVISTA` | Pagamento em uma parcela |
+| `PARCELADO LOJA` | Parcelamento em duas ou mais parcelas |
 | `PARCELADO EMISSOR` | Parcelamento em duas ou mais parcelas |
 
 ### Status das transações
 
-| Status       | Descrição                                  |
-| ------------ | ------------------------------------------ |
+| Status | Descrição |
+|---|---|
 | `AUTORIZADO` | Pagamento autorizado pelo gateway simulado |
-| `NEGADO`     | Pagamento não autorizado                   |
-| `CANCELADO`  | Pagamento estornado                        |
+| `NEGADO` | Pagamento não autorizado |
+| `CANCELADO` | Pagamento estornado |
 
-O estorno é permitido somente para transações autorizadas.
+O domínio contempla os estados `AUTORIZADO`, `NEGADO` e `CANCELADO`.
 
-Uma transação já cancelada não pode ser estornada novamente.
+O estorno é permitido somente para transações autorizadas. Uma transação já cancelada não pode ser estornada novamente.
 
 ## Integração com sistema legado
 
@@ -189,9 +189,9 @@ Ele implementa a porta `PaymentGatewayPort` e simula a autorização de pagament
 - Código de autorização.
 - Status da transação.
 
-O adaptador representa conceitualmente a integração com um sistema legado, como uma aplicação baseada em Java EE e executada em um servidor de aplicações.
+O adaptador representa conceitualmente uma integração com um sistema legado, como uma aplicação baseada em Java EE e executada em um servidor de aplicações.
 
-**Importante:** a implementação atual é uma simulação local. Não existe comunicação efetiva com bancos, adquirentes ou sistemas financeiros externos. O gateway simulado autoriza as transações recebidas.
+**Importante:** a implementação atual é uma simulação local. Não existe comunicação efetiva com bancos, adquirentes ou sistemas financeiros externos. Atualmente, o gateway simulado autoriza todas as transações recebidas.
 
 ## Persistência de dados
 
@@ -217,12 +217,12 @@ http://localhost:8080/api/pagamentos
 
 ### Endpoints disponíveis
 
-| Método | Endpoint                       | Descrição                     | Resposta de sucesso |
-| ------ | ------------------------------ | ----------------------------- | ------------------- |
-| POST   | `/api/pagamentos`              | Criar pagamento               | 201 Created         |
-| GET    | `/api/pagamentos`              | Consultar todos os pagamentos | 200 OK              |
-| GET    | `/api/pagamentos/{id}`         | Consultar pagamento por ID    | 200 OK              |
-| POST   | `/api/pagamentos/{id}/estorno` | Estornar pagamento            | 200 OK              |
+| Método | Endpoint | Descrição | Resposta de sucesso |
+|---|---|---|---|
+| POST | `/api/pagamentos` | Criar pagamento | 201 Created |
+| GET | `/api/pagamentos` | Consultar todos os pagamentos | 200 OK |
+| GET | `/api/pagamentos/{id}` | Consultar pagamento por ID | 200 OK |
+| POST | `/api/pagamentos/{id}/estorno` | Estornar pagamento | 200 OK |
 
 ### 1. Criar pagamento
 
@@ -279,26 +279,7 @@ Retorna a lista de transações persistidas.
 
 **Resposta — 200 OK**
 
-```json
-[
-  {
-    "cartao": "**** **** **** 1234",
-    "id": "TESTE-001",
-    "descricao": {
-      "valor": 150.00,
-      "dataHora": "2026-12-09T20:30:00",
-      "estabelecimento": "LOJA EXEMPLO",
-      "nsu": "A1B2C3D4E5F6",
-      "codigoAutorizacao": "A1B2C3",
-      "status": "AUTORIZADO"
-    },
-    "formaPagamento": {
-      "tipo": "AVISTA",
-      "parcelas": 1
-    }
-  }
-]
-```
+Retorna uma lista de transações no mesmo formato apresentado na criação do pagamento.
 
 ### 3. Consultar pagamento por ID
 
@@ -326,7 +307,7 @@ Realiza o cancelamento de uma transação previamente autorizada.
 
 **Resposta — 200 OK**
 
-Retorna os dados da transação atualizados com o status:
+Retorna os dados da transação atualizados com o status `CANCELADO`.
 
 ```json
 {
@@ -351,14 +332,14 @@ Retorna os dados da transação atualizados com o status:
 
 A aplicação utiliza um tratamento global de exceções por meio de `GlobalExceptionHandler`, centralizando a conversão de erros em respostas HTTP.
 
-| Código HTTP               | Situação                                       |
-| ------------------------- | ---------------------------------------------- |
-| 200 OK                    | Consulta ou estorno realizado com sucesso      |
-| 201 Created               | Pagamento criado                               |
-| 400 Bad Request           | Dados inválidos ou requisição malformada       |
-| 404 Not Found             | Transação não encontrada                       |
-| 409 Conflict              | Conflito de negócio ou identificador duplicado |
-| 500 Internal Server Error | Erro interno inesperado                        |
+| Código HTTP | Situação |
+|---|---|
+| 200 OK | Consulta ou estorno realizado com sucesso |
+| 201 Created | Pagamento criado |
+| 400 Bad Request | Dados inválidos ou requisição malformada |
+| 404 Not Found | Transação não encontrada |
+| 409 Conflict | Conflito de negócio ou identificador duplicado |
+| 500 Internal Server Error | Erro interno inesperado |
 
 ### Exemplo de resposta de erro
 
@@ -422,7 +403,7 @@ O Maven compila o projeto e executa a suíte automatizada de testes.
 ### 1. Clonar o repositório
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/lluccas/toolschallenge.git
 ```
 
 ### 2. Acessar a pasta do projeto
