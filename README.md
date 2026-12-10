@@ -106,8 +106,6 @@ Centraliza as configurações da aplicação e o tratamento global de exceções
 
 ### Fluxo de processamento
 
-O fluxo de uma operação de pagamento segue a seguinte sequência:
-
 ```text
 Cliente HTTP
     |
@@ -155,7 +153,8 @@ Essa abordagem permite substituir ou evoluir os mecanismos de persistência e in
 
 - O valor da transação é obrigatório.
 - O valor deve ser maior que zero.
-- O estabelecimento e a data/hora são obrigatórios, sendo a data/hora definida durante a criação da transação.
+- O estabelecimento e a data/hora são obrigatórios.
+- A data e hora são informadas durante a criação da transação.
 
 ### Formas de pagamento
 
@@ -176,6 +175,8 @@ A aplicação contempla três modalidades:
 | `CANCELADO` | Pagamento estornado |
 
 O domínio contempla os estados `AUTORIZADO`, `NEGADO` e `CANCELADO`.
+
+O gateway atualmente simula a autorização de todas as transações recebidas. O estado `NEGADO` está contemplado no domínio, mas não existe uma regra de recusa configurada no gateway simulado.
 
 O estorno é permitido somente para transações autorizadas. Uma transação já cancelada não pode ser estornada novamente.
 
@@ -224,6 +225,12 @@ http://localhost:8080/api/pagamentos
 | GET | `/api/pagamentos/{id}` | Consultar pagamento por ID | 200 OK |
 | POST | `/api/pagamentos/{id}/estorno` | Estornar pagamento | 200 OK |
 
+### Contrato JSON
+
+Os exemplos abaixo representam o formato utilizado pela API.
+
+Na requisição, os campos `valor` e `parcelas` são enviados como strings. Na resposta, esses campos também são representados como strings. A data e hora são retornadas no formato `dd/MM/yyyy HH:mm:ss`.
+
 ### 1. Criar pagamento
 
 **Requisição**
@@ -233,14 +240,23 @@ POST /api/pagamentos
 Content-Type: application/json
 ```
 
+**Corpo da requisição**
+
 ```json
 {
-  "cartao": "**** **** **** 1234",
-  "id": "TESTE-001",
-  "valor": 150.00,
-  "estabelecimento": "LOJA EXEMPLO",
-  "tipo": "AVISTA",
-  "parcelas": 1
+  "transacao": {
+    "cartao": "4444********1234",
+    "id": "TESTE-001",
+    "descricao": {
+      "valor": "150.00",
+      "dataHora": "10/12/2026 09:00:00",
+      "estabelecimento": "LOJA EXEMPLO"
+    },
+    "formaPagamento": {
+      "tipo": "AVISTA",
+      "parcelas": "1"
+    }
+  }
 }
 ```
 
@@ -248,19 +264,21 @@ Content-Type: application/json
 
 ```json
 {
-  "cartao": "**** **** **** 1234",
-  "id": "TESTE-001",
-  "descricao": {
-    "valor": 150.00,
-    "dataHora": "2026-12-09T20:30:00",
-    "estabelecimento": "LOJA EXEMPLO",
-    "nsu": "A1B2C3D4E5F6",
-    "codigoAutorizacao": "A1B2C3",
-    "status": "AUTORIZADO"
-  },
-  "formaPagamento": {
-    "tipo": "AVISTA",
-    "parcelas": 1
+  "transacao": {
+    "cartao": "4444********1234",
+    "id": "TESTE-001",
+    "descricao": {
+      "valor": "150.00",
+      "dataHora": "10/12/2026 09:00:00",
+      "estabelecimento": "LOJA EXEMPLO",
+      "nsu": "A1B2C3D4E5F6",
+      "codigoAutorizacao": "A1B2C3",
+      "status": "AUTORIZADO"
+    },
+    "formaPagamento": {
+      "tipo": "AVISTA",
+      "parcelas": "1"
+    }
   }
 }
 ```
@@ -279,7 +297,7 @@ Retorna a lista de transações persistidas.
 
 **Resposta — 200 OK**
 
-Retorna uma lista de transações no mesmo formato apresentado na criação do pagamento.
+Retorna uma lista de transações no mesmo formato apresentado na criação do pagamento, com cada item contendo o objeto externo `transacao`.
 
 ### 3. Consultar pagamento por ID
 
@@ -311,19 +329,21 @@ Retorna os dados da transação atualizados com o status `CANCELADO`.
 
 ```json
 {
-  "cartao": "**** **** **** 1234",
-  "id": "TESTE-001",
-  "descricao": {
-    "valor": 150.00,
-    "dataHora": "2026-12-09T20:30:00",
-    "estabelecimento": "LOJA EXEMPLO",
-    "nsu": "A1B2C3D4E5F6",
-    "codigoAutorizacao": "A1B2C3",
-    "status": "CANCELADO"
-  },
-  "formaPagamento": {
-    "tipo": "AVISTA",
-    "parcelas": 1
+  "transacao": {
+    "cartao": "4444********1234",
+    "id": "TESTE-001",
+    "descricao": {
+      "valor": "150.00",
+      "dataHora": "10/12/2026 09:00:00",
+      "estabelecimento": "LOJA EXEMPLO",
+      "nsu": "A1B2C3D4E5F6",
+      "codigoAutorizacao": "A1B2C3",
+      "status": "CANCELADO"
+    },
+    "formaPagamento": {
+      "tipo": "AVISTA",
+      "parcelas": "1"
+    }
   }
 }
 ```
@@ -345,9 +365,9 @@ A aplicação utiliza um tratamento global de exceções por meio de `GlobalExce
 
 ```json
 {
-  "timestamp": "2026-12-09T20:30:00",
+  "timestamp": "2026-12-10T09:00:00",
   "status": 404,
-  "error": "Not Found",
+  "erro": "Not Found",
   "mensagem": "Transação não encontrada: TESTE-999"
 }
 ```
@@ -431,6 +451,22 @@ http://localhost:8080
 ```
 
 Não é necessária configuração de banco de dados externo.
+
+### Console do banco H2
+
+Durante a execução da aplicação, o console do H2 pode ser acessado em:
+
+```text
+http://localhost:8080/h2-console
+```
+
+Configurações de conexão:
+
+| Campo | Valor |
+|---|---|
+| JDBC URL | `jdbc:h2:mem:toolschallenge` |
+| User Name | `sa` |
+| Password | *(em branco)* |
 
 ## Decisões técnicas
 
