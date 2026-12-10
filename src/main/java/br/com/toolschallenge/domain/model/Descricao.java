@@ -9,17 +9,11 @@ import java.time.LocalDateTime;
 public class Descricao {
 
     private BigDecimal valor;
-
     private LocalDateTime dataHora;
-
     private String estabelecimento;
-
     private String nsu;
-
     private String codigoAutorizacao;
-
     private StatusTransacao status;
-
 
     public Descricao(
             BigDecimal valor,
@@ -49,7 +43,6 @@ public class Descricao {
         this.estabelecimento = estabelecimento;
     }
 
-
     public BigDecimal getValor() {
         return valor;
     }
@@ -74,6 +67,29 @@ public class Descricao {
         return status;
     }
 
+    public void registrarAutorizacao(String nsu, String codigoAutorizacao) {
+
+        if (nsu == null || nsu.isBlank()) {
+            throw new TransacaoInvalidaException(
+                    "O NSU da autorização é obrigatório."
+            );
+        }
+
+        if (codigoAutorizacao == null || codigoAutorizacao.isBlank()) {
+            throw new TransacaoInvalidaException(
+                    "O código de autorização é obrigatório."
+            );
+        }
+
+        this.nsu = nsu;
+        this.codigoAutorizacao = codigoAutorizacao;
+        this.status = StatusTransacao.AUTORIZADO;
+    }
+
+    public void negar() {
+        this.status = StatusTransacao.NEGADO;
+    }
+
     public void cancelar() {
         if (status != StatusTransacao.AUTORIZADO) {
             throw new TransacaoInvalidaException(
@@ -84,25 +100,19 @@ public class Descricao {
         this.status = StatusTransacao.CANCELADO;
     }
 
-
-    public void registrarAutorizacao(String nsu, String codigoAutorizacao) {
-        this.nsu = nsu;
-        this.codigoAutorizacao = codigoAutorizacao;
-        this.status = StatusTransacao.AUTORIZADO;
-    }
-
-    public void negar() {
-        this.status = StatusTransacao.NEGADO;
-    }
-
     public void restaurarEstado(
             StatusTransacao status,
             String nsu,
             String codigoAutorizacao) {
 
+        if (status == null) {
+            throw new TransacaoInvalidaException(
+                    "O status da transação é obrigatório."
+            );
+        }
+
         this.nsu = nsu;
         this.codigoAutorizacao = codigoAutorizacao;
         this.status = status;
     }
-
 }

@@ -102,4 +102,41 @@ class EstornarPagamentoServiceTest {
                 formaPagamento
         );
     }
+
+    @Test
+    void naoDeveEstornarTransacaoComIdNulo() {
+        assertThrows(
+                TransacaoInvalidaException.class,
+                () -> service.estornar(null)
+        );
+
+        verifyNoInteractions(transacaoRepository);
+    }
+
+    @Test
+    void naoDeveEstornarTransacaoComIdEmBranco() {
+        assertThrows(
+                TransacaoInvalidaException.class,
+                () -> service.estornar("   ")
+        );
+
+        verifyNoInteractions(transacaoRepository);
+    }
+
+    @Test
+    void naoDeveEstornarTransacaoJaCancelada() {
+        Transacao transacao = criarTransacao();
+        transacao.getDescricao().registrarAutorizacao("123456", "ABC123");
+        transacao.getDescricao().cancelar();
+
+        when(transacaoRepository.buscarPorId("TRANS-001"))
+                .thenReturn(Optional.of(transacao));
+
+        assertThrows(
+                TransacaoInvalidaException.class,
+                () -> service.estornar("TRANS-001")
+        );
+
+        verify(transacaoRepository, never()).salvar(any());
+    }
 }

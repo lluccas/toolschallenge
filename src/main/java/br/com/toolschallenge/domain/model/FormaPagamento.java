@@ -5,8 +5,8 @@ import br.com.toolschallenge.domain.exception.TransacaoInvalidaException;
 
 public class FormaPagamento {
 
-    private TipoPagamento tipo;
-    private Integer parcelas;
+    private final TipoPagamento tipo;
+    private final Integer parcelas;
 
     public FormaPagamento(TipoPagamento tipo, Integer parcelas) {
         validar(tipo, parcelas);

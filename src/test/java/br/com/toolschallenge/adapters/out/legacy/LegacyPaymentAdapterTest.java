@@ -2,6 +2,7 @@ package br.com.toolschallenge.adapters.out.legacy;
 
 import br.com.toolschallenge.domain.enums.StatusTransacao;
 import br.com.toolschallenge.domain.enums.TipoPagamento;
+import br.com.toolschallenge.domain.exception.TransacaoInvalidaException;
 import br.com.toolschallenge.domain.model.*;
 
 import org.junit.jupiter.api.Test;
@@ -48,4 +49,16 @@ class LegacyPaymentAdapterTest {
         assertEquals(12, resultado.getDescricao().getNsu().length());
         assertEquals(6, resultado.getDescricao().getCodigoAutorizacao().length());
     }
+
+
+    @Test
+    void naoDeveAutorizarTransacaoNula() {
+        LegacyPaymentAdapter adapter = new LegacyPaymentAdapter();
+
+        assertThrows(
+                TransacaoInvalidaException.class,
+                () -> adapter.autorizar(null)
+        );
+    }
+
 }

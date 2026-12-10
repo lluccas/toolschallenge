@@ -2,6 +2,7 @@ package br.com.toolschallenge.application.service;
 
 import br.com.toolschallenge.application.port.out.TransacaoRepositoryPort;
 import br.com.toolschallenge.domain.enums.TipoPagamento;
+import br.com.toolschallenge.domain.exception.TransacaoInvalidaException;
 import br.com.toolschallenge.domain.exception.TransacaoNaoEncontradaException;
 import br.com.toolschallenge.domain.model.*;
 
@@ -90,5 +91,25 @@ class ConsultarTransacaoServiceTest {
                 descricao,
                 formaPagamento
         );
+    }
+
+    @Test
+    void naoDeveConsultarTransacaoComIdNulo() {
+        assertThrows(
+                TransacaoInvalidaException.class,
+                () -> service.consultarPorId(null)
+        );
+
+        verifyNoInteractions(transacaoRepository);
+    }
+
+    @Test
+    void naoDeveConsultarTransacaoComIdEmBranco() {
+        assertThrows(
+                TransacaoInvalidaException.class,
+                () -> service.consultarPorId("   ")
+        );
+
+        verifyNoInteractions(transacaoRepository);
     }
 }

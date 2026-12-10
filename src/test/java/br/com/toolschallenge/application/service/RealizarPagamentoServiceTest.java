@@ -1,12 +1,14 @@
+
 package br.com.toolschallenge.application.service;
 
-import br.com.toolschallenge.adapters.out.legacy.LegacyPaymentAdapter;
+import br.com.toolschallenge.application.port.out.PaymentGatewayPort;
+import br.com.toolschallenge.application.port.out.TransacaoRepositoryPort;
 import br.com.toolschallenge.domain.enums.StatusTransacao;
 import br.com.toolschallenge.domain.enums.TipoPagamento;
 import br.com.toolschallenge.domain.exception.TransacaoInvalidaException;
-import br.com.toolschallenge.domain.model.*;
-import br.com.toolschallenge.application.port.out.TransacaoRepositoryPort;
-import br.com.toolschallenge.application.port.out.PaymentGatewayPort;
+import br.com.toolschallenge.domain.model.Descricao;
+import br.com.toolschallenge.domain.model.FormaPagamento;
+import br.com.toolschallenge.domain.model.Transacao;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -84,6 +86,35 @@ class RealizarPagamentoServiceTest {
         );
 
         verify(paymentGateway, never()).autorizar(any());
+        verify(transacaoRepository, never()).salvar(any());
+    }
+
+    @Test
+    void naoDeveRealizarPagamentoComTransacaoNula() {
+        assertThrows(
+                TransacaoInvalidaException.class,
+                () -> service.realizar(null)
+        );
+
+        verifyNoInteractions(transacaoRepository, paymentGateway);
+    }
+
+    @Test
+    void naoDeveSalvarPagamentoQuandoGatewayFalhar() {
+        Transacao transacao = criarTransacao();
+
+        when(transacaoRepository.buscarPorId("TRANS-001"))
+                .thenReturn(Optional.empty());
+
+        when(paymentGateway.autorizar(transacao))
+                .thenThrow(new RuntimeException("Falha no gateway"));
+
+        assertThrows(
+                RuntimeException.class,
+                () -> service.realizar(transacao)
+        );
+
+        verify(paymentGateway).autorizar(transacao);
         verify(transacaoRepository, never()).salvar(any());
     }
 
